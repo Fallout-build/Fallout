@@ -16,6 +16,7 @@ Please refer to the [GitVersion documentation](https://gitversion.net/docs/refer
 GitVersion 7 puts the program in a second package, one for each operating system, such as `GitVersion.Tool.win-x64`, `GitVersion.Tool.linux-x64`, or `GitVersion.Tool.osx-arm64`.
 Add that package too. `fallout :add-package GitVersion.Tool` does not download it, and the build then reports a missing package for each operating system.
 A GitVersion 6 `GitVersion.yml` needs `GITVERSION_CONFIGURATION_VERSION=v6` when the tool is GitVersion 7. You can also run `gitversion config migrate`.
+Another thing to note: GitVersion 7 requires dedicated `PackageDownload` packages for each operating system, like `GitVersion.Tool.win-x64`, `GitVersion.Tool.linux-x64`, or `GitVersion.Tool.osx-arm64`.
 :::
 
 ```powershell title="Tool Installation"
