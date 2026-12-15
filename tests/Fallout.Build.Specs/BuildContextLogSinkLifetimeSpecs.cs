@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using FluentAssertions;
 using Fallout.Build.Execution;
 using Fallout.Common.Execution;
@@ -11,15 +9,15 @@ using Serilog.Events;
 using Serilog.Parsing;
 using Xunit;
 
-namespace Fallout.Common.Specs;
+namespace Fallout.Common.Specs.Execution;
 
 [Collection(ProcessGlobalStateCollection.Name)]
-public class LogSinkQaRound2Specs
+public class BuildContextLogSinkLifetimeSpecs
 {
     private static LogEvent Event(string text, LogEventLevel level = LogEventLevel.Warning)
         => new(DateTimeOffset.UtcNow, level, null, new MessageTemplateParser().Parse(text), []);
 
-    private static string[] Texts(Logging.InMemorySink sink)
+    private static string[] RenderedMessages(Logging.InMemorySink sink)
         => sink.LogEvents.Select(x => x.RenderMessage()).ToArray();
 
     private static string CaptureConsole(Action action)
@@ -32,8 +30,8 @@ public class LogSinkQaRound2Specs
         return writer.ToString();
     }
 
-    // (1)+(2) End to end through BuildManager.Execute. Only ONE Execute per process is possible:
-    // a second one fails to open .fallout/temp/build.log (held by the first). So one run does both jobs.
+    // End to end through BuildManager.Execute. Only one Execute per process works:
+    // a second one fails to open .fallout/temp/build.log, which the first still holds.
 
     [Fact]
     public void Execute_of_a_failing_noisy_run_prints_its_events_and_leaves_no_current_context()
@@ -69,7 +67,7 @@ public class LogSinkQaRound2Specs
         BuildContext.Current.Should().BeNull();
     }
 
-    // (3) Nested / superseded Activate
+    // Nested and superseded contexts
 
     [Fact]
     public void Disposing_the_inner_context_restores_nothing_but_keeps_the_outer_sink_distinct()
@@ -86,7 +84,7 @@ public class LogSinkQaRound2Specs
         // Assert
         // Spec does not say whether Current reverts to outer; either way the outer sink must keep its events
         outer.LogSink.Should().BeSameAs(outerSink);
-        Texts(outer.LogSink).Should().Contain("outer event");
+        RenderedMessages(outer.LogSink).Should().Contain("outer event");
     }
 
     [Fact]
@@ -102,12 +100,10 @@ public class LogSinkQaRound2Specs
 
         // Assert
         BuildContext.Current.Should().BeSameAs(inner);
-        Texts(Logging.InMemorySink.Instance).Should().Contain("inner event");
+        RenderedMessages(Logging.InMemorySink.Instance).Should().Contain("inner event");
     }
 
-    // (4) Events outside a run
-
-    // (5) Public contract of InMemorySink.Instance
+    // Public contract of InMemorySink.Instance
 
     [Fact]
     public void Instance_fetched_before_a_run_is_not_the_runs_sink()

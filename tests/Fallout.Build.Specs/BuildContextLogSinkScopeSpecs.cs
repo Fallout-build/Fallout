@@ -9,15 +9,15 @@ using Serilog.Events;
 using Serilog.Parsing;
 using Xunit;
 
-namespace Fallout.Common.Specs;
+namespace Fallout.Common.Specs.Execution;
 
 [Collection(ProcessGlobalStateCollection.Name)]
-public class LogSinkScopeQaSpecs
+public class BuildContextLogSinkScopeSpecs
 {
     private static LogEvent Event(string text, LogEventLevel level = LogEventLevel.Warning)
         => new(DateTimeOffset.UtcNow, level, null, new MessageTemplateParser().Parse(text), []);
 
-    private static string[] Texts(Logging.InMemorySink sink)
+    private static string[] RenderedMessages(Logging.InMemorySink sink)
         => sink.LogEvents.Select(x => x.RenderMessage()).ToArray();
 
     [Fact]
@@ -56,14 +56,14 @@ public class LogSinkScopeQaSpecs
         using (BuildContext.Activate())
         {
             Logging.InMemorySink.Instance.Emit(Event("from A"));
-            Texts(Logging.InMemorySink.Instance).Should().Contain("from A");
+            RenderedMessages(Logging.InMemorySink.Instance).Should().Contain("from A");
         }
 
         // Act
         using var runB = BuildContext.Activate();
 
         // Assert
-        Texts(Logging.InMemorySink.Instance).Should().BeEmpty();
+        RenderedMessages(Logging.InMemorySink.Instance).Should().BeEmpty();
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class LogSinkScopeQaSpecs
         Logging.InMemorySink.Instance.Emit(Event("from B"));
 
         // Assert
-        Texts(sinkA).Should().BeEmpty();
+        RenderedMessages(sinkA).Should().BeEmpty();
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class LogSinkScopeQaSpecs
             Logging.InMemorySink.Instance.Emit(Event("in run"));
 
         // Assert
-        Texts(fallback).Should().BeEmpty();
+        RenderedMessages(fallback).Should().BeEmpty();
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public class LogSinkScopeQaSpecs
             }
 
             gate.SignalAndWait();
-            return (Texts(Logging.InMemorySink.Instance), sink);
+            return (RenderedMessages(Logging.InMemorySink.Instance), sink);
         }
 
         // Act
@@ -182,7 +182,7 @@ public class LogSinkScopeQaSpecs
         Logging.InMemorySink.Instance.Emit(Event("new error", LogEventLevel.Error));
 
         // Assert
-        Texts(Logging.InMemorySink.Instance).Should().Equal("new warning", "new error");
+        RenderedMessages(Logging.InMemorySink.Instance).Should().Equal("new warning", "new error");
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public class LogSinkScopeQaSpecs
         Logging.InMemorySink.Instance.Clear();
 
         // Assert
-        Texts(sinkA).Should().Equal("keep");
+        RenderedMessages(sinkA).Should().Equal("keep");
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public class LogSinkScopeQaSpecs
         using (BuildContext.Activate()) { }
 
         // Assert
-        Texts(fallback).Should().Equal("fallback event");
+        RenderedMessages(fallback).Should().Equal("fallback event");
         fallback.Clear();
     }
 
@@ -251,7 +251,7 @@ public class LogSinkScopeQaSpecs
 
         // Assert
         seen.Should().BeSameAs(context.LogSink);
-        Texts(seen).Should().Equal("from the run");
+        RenderedMessages(seen).Should().Equal("from the run");
     }
 
     [Fact]
@@ -268,6 +268,6 @@ public class LogSinkScopeQaSpecs
         logger.Warning("kept");
 
         // Assert
-        Texts(context.LogSink).Should().Equal("kept");
+        RenderedMessages(context.LogSink).Should().Equal("kept");
     }
 }

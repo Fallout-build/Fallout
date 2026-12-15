@@ -52,10 +52,9 @@ internal sealed class BuildContext : IDisposable
     public ParameterService Parameters { get; } = ParameterService.CreateDefault();
 
     /// <summary>
-    /// The in-memory log sink for this run. FT-6 / <see href="https://github.com/Fallout-build/Fallout/issues/311">#311</see>:
-    /// <c>Logging.ConfigureInMemory</c> wires Serilog to this instance at the top of the run and
-    /// <c>WriteErrorsAndWarnings</c> reads it back at the end, both inside the scope — so a run's
-    /// warnings and errors are discarded with it rather than resurfacing in the next build.
+    /// The in-memory log sink for this run. <c>Logging.ConfigureInMemory</c> connects Serilog to it when the run starts.
+    /// The build summary reads it back when the run ends. It is dropped with the context,
+    /// so a run's warnings and errors do not show up again in the next build.
     /// </summary>
     public Logging.InMemorySink LogSink { get; } = new();
 
@@ -81,8 +80,13 @@ internal sealed class BuildContext : IDisposable
         cancellationHandlers.ForEach(x => x());
     }
 
+    /// <summary>
+    /// Adds a handler that runs when the build is cancelled (Ctrl+C). The newest handler runs first.
+    /// See <see cref="RunCancellationHandlers"/>.
+    /// </summary>
     public void RegisterCancellationHandler(Action handler) => cancellationHandlers.AddFirst(handler);
 
+    /// <summary>Removes a handler that was added with <see cref="RegisterCancellationHandler"/>.</summary>
     public void UnregisterCancellationHandler(Action handler) => cancellationHandlers.Remove(handler);
 
     public void Dispose()

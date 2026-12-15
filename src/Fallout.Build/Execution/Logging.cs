@@ -23,7 +23,7 @@ using ILoggerFactory = Microsoft.Extensions.Logging.ILoggerFactory;
 
 namespace Fallout.Common.Execution;
 
-public static class Logging
+public static partial class Logging
 {
     public static readonly LoggingLevelSwitch LevelSwitch = new();
 
@@ -324,51 +324,6 @@ public static class Logging
     public static IDisposable SetTarget(string name)
     {
         return ExecutingTargetLogEventEnricher.SetTargetEventProperty(name);
-    }
-
-    public class InMemorySink : ILogEventSink, IDisposable
-    {
-        // FT-6 (#311): the active sink is the per-run one on BuildContext, so one build's warnings and
-        // errors cannot resurface in the next build in the same process. The fallback covers logging
-        // outside a run — process-wide, but with no run for its events to bleed into.
-        private static readonly InMemorySink ambientInstance = new();
-
-        /// <summary>
-        /// The sink of the running build, or a shared fallback sink outside a run. The result changes
-        /// between runs, so do not cache it across a run boundary. A sink fetched before
-        /// <c>BuildManager.Execute</c> starts is the fallback, not the run's sink.
-        /// </summary>
-        public static InMemorySink Instance => BuildContext.Current?.LogSink ?? ambientInstance;
-
-        private readonly List<LogEvent> logEvents;
-
-        internal InMemorySink()
-        {
-            logEvents = new List<LogEvent>();
-        }
-
-        public IReadOnlyCollection<LogEvent> LogEvents => logEvents.AsReadOnly();
-
-        public void Emit(LogEvent logEvent)
-        {
-            logEvent.AddOrUpdateProperty(ExecutingTargetLogEventEnricher.Current);
-            logEvents.Add(logEvent);
-        }
-
-        /// <summary>
-        /// Drops accumulated events. Since FT-6 / #311 a run's sink is discarded with its
-        /// <see cref="BuildContext"/>, so this is no longer needed to keep runs from bleeding into each
-        /// other — it stays for explicit resets (and for <see cref="Dispose"/>).
-        /// </summary>
-        public void Clear()
-        {
-            logEvents.Clear();
-        }
-
-        public void Dispose()
-        {
-            Clear();
-        }
     }
 
     internal class ExecutingTargetLogEventEnricher : ILogEventEnricher
