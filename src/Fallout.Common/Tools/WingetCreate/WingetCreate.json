@@ -19,8 +19,8 @@
             "name": "PackageIdentifier",
             "type": "string",
             "format": "{value}",
-            "help": "Package identifier used to look up the existing manifest. The id is case-sensitive.",
-            "position": 1
+            "position": 1,
+            "help": "Package identifier used to look up the existing manifest. The id is case-sensitive."
           },
           {
             "name": "Version",
@@ -123,8 +123,8 @@
             "type": "List<string>",
             "format": "{value}",
             "separator": ",",
-            "help": "Installer URLs used to extract metadata.",
-            "position": 1
+            "position": 1,
+            "help": "Installer URLs used to extract metadata."
           },
           {
             "name": "Output",
@@ -171,8 +171,8 @@
             "name": "Path",
             "type": "string",
             "format": "{value}",
-            "help": "Path to a manifest file or a directory containing the manifests.",
-            "position": 1
+            "position": 1,
+            "help": "Path to a manifest file or a directory containing the manifests."
           },
           {
             "name": "PullRequestTitle",
@@ -213,8 +213,8 @@
             "name": "PackageIdentifier",
             "type": "string",
             "format": "{value}",
-            "help": "Package identifier used to look up the existing manifest. The id is case-sensitive.",
-            "position": 1
+            "position": 1,
+            "help": "Package identifier used to look up the existing manifest. The id is case-sensitive."
           },
           {
             "name": "Version",

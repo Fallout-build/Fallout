@@ -68,7 +68,7 @@ public partial class WingetCreateTasks : ToolTasks, IRequirePathTool
 public partial class WingetCreateUpdateSettings : ToolOptions
 {
     /// <summary>Package identifier used to look up the existing manifest. The id is case-sensitive.</summary>
-    [Argument(Format = "{value}")] public string PackageIdentifier => Get<string>(() => PackageIdentifier);
+    [Argument(Format = "{value}", Position = 1)] public string PackageIdentifier => Get<string>(() => PackageIdentifier);
     /// <summary>Version to be used when updating the package version field.</summary>
     [Argument(Format = "--version {value}")] public string Version => Get<string>(() => Version);
     /// <summary>Version to be used when updating the display version field.</summary>
@@ -106,7 +106,7 @@ public partial class WingetCreateUpdateSettings : ToolOptions
 public partial class WingetCreateNewSettings : ToolOptions
 {
     /// <summary>Installer URLs used to extract metadata.</summary>
-    [Argument(Format = "{value}", Separator = ",")] public IReadOnlyList<string> Urls => Get<List<string>>(() => Urls);
+    [Argument(Format = "{value}", Position = 1, Separator = ",")] public IReadOnlyList<string> Urls => Get<List<string>>(() => Urls);
     /// <summary>The output directory to store the generated manifests locally.</summary>
     [Argument(Format = "--out {value}")] public string Output => Get<string>(() => Output);
     /// <summary>Output format of the manifest. Default is <c>yaml</c>.</summary>
@@ -126,7 +126,7 @@ public partial class WingetCreateNewSettings : ToolOptions
 public partial class WingetCreateSubmitSettings : ToolOptions
 {
     /// <summary>Path to a manifest file or a directory containing the manifests.</summary>
-    [Argument(Format = "{value}")] public string Path => Get<string>(() => Path);
+    [Argument(Format = "{value}", Position = 1)] public string Path => Get<string>(() => Path);
     /// <summary>The title of the pull request submitted to GitHub.</summary>
     [Argument(Format = "--prtitle {value}")] public string PullRequestTitle => Get<string>(() => PullRequestTitle);
     /// <summary>Replace an existing manifest from the Windows Package Manager repo.</summary>
@@ -144,7 +144,7 @@ public partial class WingetCreateSubmitSettings : ToolOptions
 public partial class WingetCreateShowSettings : ToolOptions
 {
     /// <summary>Package identifier used to look up the existing manifest. The id is case-sensitive.</summary>
-    [Argument(Format = "{value}")] public string PackageIdentifier => Get<string>(() => PackageIdentifier);
+    [Argument(Format = "{value}", Position = 1)] public string PackageIdentifier => Get<string>(() => PackageIdentifier);
     /// <summary>The version of the package to show the manifest for.</summary>
     [Argument(Format = "--version {value}")] public string Version => Get<string>(() => Version);
     /// <summary>Display the installer manifest.</summary>
