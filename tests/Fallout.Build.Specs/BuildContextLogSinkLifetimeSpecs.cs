@@ -17,7 +17,7 @@ public class BuildContextLogSinkLifetimeSpecs
     private static LogEvent Event(string text, LogEventLevel level = LogEventLevel.Warning)
         => new(DateTimeOffset.UtcNow, level, null, new MessageTemplateParser().Parse(text), []);
 
-    private static string[] RenderedMessages(Logging.InMemorySink sink)
+    private static string[] RenderedMessages(InMemorySink sink)
         => sink.LogEvents.Select(x => x.RenderMessage()).ToArray();
 
     private static string CaptureConsole(Action action)
@@ -74,7 +74,7 @@ public class BuildContextLogSinkLifetimeSpecs
     {
         // Arrange
         using var outer = BuildContext.Activate();
-        var outerSink = Logging.InMemorySink.Instance;
+        var outerSink = InMemorySink.Instance;
         outerSink.Emit(Event("outer event"));
 
         // Act
@@ -93,14 +93,14 @@ public class BuildContextLogSinkLifetimeSpecs
         // Arrange
         var outer = BuildContext.Activate();
         using var inner = BuildContext.Activate();
-        Logging.InMemorySink.Instance.Emit(Event("inner event"));
+        InMemorySink.Instance.Emit(Event("inner event"));
 
         // Act
         outer.Dispose();
 
         // Assert
         BuildContext.Current.Should().BeSameAs(inner);
-        RenderedMessages(Logging.InMemorySink.Instance).Should().Contain("inner event");
+        RenderedMessages(InMemorySink.Instance).Should().Contain("inner event");
     }
 
     // Public contract of InMemorySink.Instance
@@ -109,25 +109,25 @@ public class BuildContextLogSinkLifetimeSpecs
     public void Instance_fetched_before_a_run_is_not_the_runs_sink()
     {
         // Arrange
-        var before = Logging.InMemorySink.Instance;
+        var before = InMemorySink.Instance;
 
         // Act
         using var run = BuildContext.Activate();
 
         // Assert
-        Logging.InMemorySink.Instance.Should().NotBeSameAs(before);
+        InMemorySink.Instance.Should().NotBeSameAs(before);
     }
 
     [Fact]
     public void Instance_fetched_during_a_run_is_not_the_fallback_after_the_run()
     {
         // Arrange
-        Logging.InMemorySink during;
+        InMemorySink during;
         using (BuildContext.Activate())
-            during = Logging.InMemorySink.Instance;
+            during = InMemorySink.Instance;
 
         // Act
-        var after = Logging.InMemorySink.Instance;
+        var after = InMemorySink.Instance;
 
         // Assert
         after.Should().NotBeSameAs(during);
@@ -137,13 +137,13 @@ public class BuildContextLogSinkLifetimeSpecs
     public void Instance_is_a_public_static_property_on_a_public_type()
     {
         // Arrange
-        var type = typeof(Logging.InMemorySink);
+        var type = typeof(InMemorySink);
 
         // Act
         var property = type.GetProperty("Instance");
 
         // Assert
-        type.IsNestedPublic.Should().BeTrue();
+        type.IsPublic.Should().BeTrue();
         property.Should().NotBeNull();
         property!.GetMethod!.IsPublic.Should().BeTrue();
         property.GetMethod.IsStatic.Should().BeTrue();
@@ -153,7 +153,7 @@ public class BuildContextLogSinkLifetimeSpecs
     public void Sink_constructor_is_not_public()
     {
         // Arrange
-        var type = typeof(Logging.InMemorySink);
+        var type = typeof(InMemorySink);
 
         // Act
         var publicCtors = type.GetConstructors();

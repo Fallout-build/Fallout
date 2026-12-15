@@ -56,7 +56,7 @@ internal sealed class BuildContext : IDisposable
     /// The build summary reads it back when the run ends. It is dropped with the context,
     /// so a run's warnings and errors do not show up again in the next build.
     /// </summary>
-    public Logging.InMemorySink LogSink { get; } = new();
+    public InMemorySink LogSink { get; } = new();
 
     private BuildContext()
     {

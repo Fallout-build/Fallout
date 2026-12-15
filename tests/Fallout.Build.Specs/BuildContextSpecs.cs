@@ -111,7 +111,7 @@ public class BuildContextSpecs
         using var context = BuildContext.Activate();
 
         // FT-6 (#311): same seam as the parameter service — the static sink is a pointer at the run.
-        Logging.InMemorySink.Instance.Should().BeSameAs(context.LogSink);
+        InMemorySink.Instance.Should().BeSameAs(context.LogSink);
     }
 
     [Fact]
@@ -120,15 +120,15 @@ public class BuildContextSpecs
         BuildContext.Current.Should().BeNull();
 
         // Logging outside a run (a CLI command, a spec) has to land somewhere rather than throw.
-        Logging.InMemorySink.Instance.Should().NotBeNull();
-        Logging.InMemorySink.Instance.Should().BeSameAs(Logging.InMemorySink.Instance);
+        InMemorySink.Instance.Should().NotBeNull();
+        InMemorySink.Instance.Should().BeSameAs(InMemorySink.Instance);
     }
 
     [Fact]
     public void Each_run_gets_its_own_log_sink()
     {
-        Logging.InMemorySink first;
-        Logging.InMemorySink second;
+        InMemorySink first;
+        InMemorySink second;
 
         using (var context = BuildContext.Activate())
             first = context.LogSink;
@@ -223,7 +223,7 @@ public class BuildContextSpecs
 
         using (BuildContext.Activate())
         {
-            Logging.InMemorySink.Instance.Emit(CreateLogEvent(sentinel));
+            InMemorySink.Instance.Emit(CreateLogEvent(sentinel));
         }
 
         // FT-6 (#311): the sink belonged to the run that just ended and went out of scope with it, so
@@ -231,7 +231,7 @@ public class BuildContextSpecs
         // Assert on the sentinel specifically so a build emitting on another flow can't make it flaky.
         using (BuildContext.Activate())
         {
-            Logging.InMemorySink.Instance.LogEvents.Should().NotContain(x => x.MessageTemplate.Text == sentinel);
+            InMemorySink.Instance.LogEvents.Should().NotContain(x => x.MessageTemplate.Text == sentinel);
         }
     }
 

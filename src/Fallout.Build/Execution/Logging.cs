@@ -23,7 +23,7 @@ using ILoggerFactory = Microsoft.Extensions.Logging.ILoggerFactory;
 
 namespace Fallout.Common.Execution;
 
-public static partial class Logging
+public static class Logging
 {
     public static readonly LoggingLevelSwitch LevelSwitch = new();
 

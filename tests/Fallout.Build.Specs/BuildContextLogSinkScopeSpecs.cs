@@ -17,7 +17,7 @@ public class BuildContextLogSinkScopeSpecs
     private static LogEvent Event(string text, LogEventLevel level = LogEventLevel.Warning)
         => new(DateTimeOffset.UtcNow, level, null, new MessageTemplateParser().Parse(text), []);
 
-    private static string[] RenderedMessages(Logging.InMemorySink sink)
+    private static string[] RenderedMessages(InMemorySink sink)
         => sink.LogEvents.Select(x => x.RenderMessage()).ToArray();
 
     [Fact]
@@ -25,11 +25,11 @@ public class BuildContextLogSinkScopeSpecs
     {
         // Arrange
         using var runA = BuildContext.Activate();
-        var sinkA = Logging.InMemorySink.Instance;
+        var sinkA = InMemorySink.Instance;
 
         // Act
         using var runB = BuildContext.Activate();
-        var sinkB = Logging.InMemorySink.Instance;
+        var sinkB = InMemorySink.Instance;
 
         // Assert
         sinkB.Should().NotBeSameAs(sinkA);
@@ -42,8 +42,8 @@ public class BuildContextLogSinkScopeSpecs
         using var run = BuildContext.Activate();
 
         // Act
-        var first = Logging.InMemorySink.Instance;
-        var second = Logging.InMemorySink.Instance;
+        var first = InMemorySink.Instance;
+        var second = InMemorySink.Instance;
 
         // Assert
         second.Should().BeSameAs(first);
@@ -55,15 +55,15 @@ public class BuildContextLogSinkScopeSpecs
         // Arrange
         using (BuildContext.Activate())
         {
-            Logging.InMemorySink.Instance.Emit(Event("from A"));
-            RenderedMessages(Logging.InMemorySink.Instance).Should().Contain("from A");
+            InMemorySink.Instance.Emit(Event("from A"));
+            RenderedMessages(InMemorySink.Instance).Should().Contain("from A");
         }
 
         // Act
         using var runB = BuildContext.Activate();
 
         // Assert
-        RenderedMessages(Logging.InMemorySink.Instance).Should().BeEmpty();
+        RenderedMessages(InMemorySink.Instance).Should().BeEmpty();
     }
 
     [Fact]
@@ -71,11 +71,11 @@ public class BuildContextLogSinkScopeSpecs
     {
         // Arrange
         using var runA = BuildContext.Activate();
-        var sinkA = Logging.InMemorySink.Instance;
+        var sinkA = InMemorySink.Instance;
 
         // Act
         using var runB = BuildContext.Activate();
-        Logging.InMemorySink.Instance.Emit(Event("from B"));
+        InMemorySink.Instance.Emit(Event("from B"));
 
         // Assert
         RenderedMessages(sinkA).Should().BeEmpty();
@@ -88,8 +88,8 @@ public class BuildContextLogSinkScopeSpecs
         BuildContext.Current.Should().BeNull();
 
         // Act
-        var first = Logging.InMemorySink.Instance;
-        var second = Logging.InMemorySink.Instance;
+        var first = InMemorySink.Instance;
+        var second = InMemorySink.Instance;
 
         // Assert
         first.Should().NotBeNull();
@@ -100,25 +100,25 @@ public class BuildContextLogSinkScopeSpecs
     public void Fallback_is_not_the_sink_of_a_run()
     {
         // Arrange
-        var fallback = Logging.InMemorySink.Instance;
+        var fallback = InMemorySink.Instance;
 
         // Act
         using var run = BuildContext.Activate();
 
         // Assert
-        Logging.InMemorySink.Instance.Should().NotBeSameAs(fallback);
+        InMemorySink.Instance.Should().NotBeSameAs(fallback);
     }
 
     [Fact]
     public void Run_events_do_not_leak_into_the_fallback()
     {
         // Arrange
-        var fallback = Logging.InMemorySink.Instance;
+        var fallback = InMemorySink.Instance;
         fallback.Clear();
 
         // Act
         using (BuildContext.Activate())
-            Logging.InMemorySink.Instance.Emit(Event("in run"));
+            InMemorySink.Instance.Emit(Event("in run"));
 
         // Assert
         RenderedMessages(fallback).Should().BeEmpty();
@@ -130,11 +130,11 @@ public class BuildContextLogSinkScopeSpecs
         // Arrange
         using var gate = new System.Threading.Barrier(2);
 
-        async Task<(string[] Texts, Logging.InMemorySink Sink)> Run(string tag)
+        async Task<(string[] Texts, InMemorySink Sink)> Run(string tag)
         {
             await Task.Yield();
             using var ctx = BuildContext.Activate();
-            var sink = Logging.InMemorySink.Instance;
+            var sink = InMemorySink.Instance;
             gate.SignalAndWait();
             for (var i = 0; i < 200; i++)
             {
@@ -143,7 +143,7 @@ public class BuildContextLogSinkScopeSpecs
             }
 
             gate.SignalAndWait();
-            return (RenderedMessages(Logging.InMemorySink.Instance), sink);
+            return (RenderedMessages(InMemorySink.Instance), sink);
         }
 
         // Act
@@ -160,10 +160,10 @@ public class BuildContextLogSinkScopeSpecs
     {
         // Arrange
         using var run = BuildContext.Activate();
-        var expected = Logging.InMemorySink.Instance;
+        var expected = InMemorySink.Instance;
 
         // Act
-        var seen = await Task.Run(() => Logging.InMemorySink.Instance);
+        var seen = await Task.Run(() => InMemorySink.Instance);
 
         // Assert
         seen.Should().BeSameAs(expected);
@@ -174,15 +174,15 @@ public class BuildContextLogSinkScopeSpecs
     {
         // Arrange
         using (BuildContext.Activate())
-            Logging.InMemorySink.Instance.Emit(Event("old warning"));
+            InMemorySink.Instance.Emit(Event("old warning"));
 
         // Act
         using var run = BuildContext.Activate();
-        Logging.InMemorySink.Instance.Emit(Event("new warning"));
-        Logging.InMemorySink.Instance.Emit(Event("new error", LogEventLevel.Error));
+        InMemorySink.Instance.Emit(Event("new warning"));
+        InMemorySink.Instance.Emit(Event("new error", LogEventLevel.Error));
 
         // Assert
-        RenderedMessages(Logging.InMemorySink.Instance).Should().Equal("new warning", "new error");
+        RenderedMessages(InMemorySink.Instance).Should().Equal("new warning", "new error");
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public class BuildContextLogSinkScopeSpecs
     {
         // Arrange
         using var run = BuildContext.Activate();
-        var sink = Logging.InMemorySink.Instance;
+        var sink = InMemorySink.Instance;
         sink.Emit(Event("x"));
 
         // Act
@@ -205,12 +205,12 @@ public class BuildContextLogSinkScopeSpecs
     {
         // Arrange
         using var runA = BuildContext.Activate();
-        var sinkA = Logging.InMemorySink.Instance;
+        var sinkA = InMemorySink.Instance;
         sinkA.Emit(Event("keep"));
         using var runB = BuildContext.Activate();
 
         // Act
-        Logging.InMemorySink.Instance.Clear();
+        InMemorySink.Instance.Clear();
 
         // Assert
         RenderedMessages(sinkA).Should().Equal("keep");
@@ -220,7 +220,7 @@ public class BuildContextLogSinkScopeSpecs
     public void Disposing_a_run_does_not_clear_the_fallback()
     {
         // Arrange
-        var fallback = Logging.InMemorySink.Instance;
+        var fallback = InMemorySink.Instance;
         fallback.Clear();
         fallback.Emit(Event("fallback event"));
 
@@ -238,8 +238,8 @@ public class BuildContextLogSinkScopeSpecs
         // Arrange
         using var context = BuildContext.Activate();
         context.LogSink.Emit(Event("from the run"));
-        Logging.InMemorySink seen = null;
-        context.RegisterCancellationHandler(() => seen = Logging.InMemorySink.Instance);
+        InMemorySink seen = null;
+        context.RegisterCancellationHandler(() => seen = InMemorySink.Instance);
 
         // Act (Console.CancelKeyPress fires on a thread that does not carry the run's AsyncLocal)
         using (ExecutionContext.SuppressFlow())
@@ -260,7 +260,7 @@ public class BuildContextLogSinkScopeSpecs
         // Arrange
         using var context = BuildContext.Activate();
         var logger = new Serilog.LoggerConfiguration()
-            .WriteTo.Sink(Logging.InMemorySink.Instance, LogEventLevel.Warning)
+            .WriteTo.Sink(InMemorySink.Instance, LogEventLevel.Warning)
             .CreateLogger();
 
         // Act
