@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
@@ -160,6 +160,21 @@ public class BuildContextLogSinkLifetimeSpecs
 
         // Assert
         publicCtors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Obsolete_nested_sink_still_resolves_to_the_run_sink()
+    {
+        // Arrange
+        using var context = BuildContext.Activate();
+
+        // Act
+#pragma warning disable FALLOUTOBS002 // deliberate use of the obsolete shim
+        var viaShim = Logging.InMemorySink.Instance;
+#pragma warning restore FALLOUTOBS002
+
+        // Assert
+        viaShim.Should().BeSameAs(context.LogSink);
     }
 
     // Test builds
