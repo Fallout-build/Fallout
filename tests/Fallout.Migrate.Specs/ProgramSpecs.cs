@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Fallout.Common;
 using Fallout.Common.IO;
 using FluentAssertions;
+using Spectre.Console;
+using Spectre.Console.Cli;
 using Xunit;
 
 namespace Fallout.Migrate.Specs;
@@ -60,19 +62,15 @@ public class ProgramSpecs : IDisposable
     // No path argument: the tool then migrates the working directory, which is the case in the issue.
     private async Task<(int ExitCode, string Output)> Run(string option)
     {
-        var originalOut = Console.Out;
+        // Give the app its own console. The shared AnsiConsole.Console keeps the Console.Out
+        // it saw first, so Console.SetOut misses its output once another spec has used it.
         var writer = new StringWriter();
-        Console.SetOut(writer);
+        var app = Program.CreateApp();
+        app.Configure(config => config.ConfigureConsole(
+            AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(writer) })));
         using var _ = tempDirectory.SwitchWorkingDirectory();
-        try
-        {
-            var exitCode = await Program.CreateApp().RunAsync([option]);
-            return (exitCode, writer.ToString());
-        }
-        finally
-        {
-            Console.SetOut(originalOut);
-        }
+        var exitCode = await app.RunAsync([option]);
+        return (exitCode, writer.ToString());
     }
 
     private void AssertNothingMigrated()
