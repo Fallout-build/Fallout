@@ -151,11 +151,13 @@ internal sealed class SetupCommand : IFalloutCommand
 
         buildProjectFile.WriteAllLines(
             FillTemplate(
-                scaffolder.GetTemplate("_build.csproj"),
+                scaffolder.GetTemplate("_build.csproj.template"),
                 GetDictionary(
                     new
                     {
                         RootDirectory = buildDirectory.GetWinRelativePathTo(rootDirectory),
+                        BuildDirectory = buildProjectRelativeDirectory,
+                        BuildProjectName = buildProjectName,
                         ScriptDirectory = buildDirectory.GetWinRelativePathTo(WorkingDirectory),
                         TargetFramework = TARGET_FRAMEWORK,
                         FalloutVersion = falloutVersion,
