@@ -71,6 +71,8 @@ using Fallout.Components;
         nameof(PackageGuard)
     },
     EnableGitHubToken = true,
+    // Read-only token. The build only checks out and builds; it never writes to the repo.
+    ReadPermissions = new[] { GitHubActionsPermissions.Contents },
     PublishArtifacts = false)]
 [GitHubActions(
     "build-cross-platform",
@@ -103,6 +105,7 @@ using Fallout.Components;
         nameof(ITest.Test),
         nameof(IPack.Pack)
     },
+    ReadPermissions = new[] { GitHubActionsPermissions.Contents },
     PublishArtifacts = false)]
 //   security-scan.yml        — continuous SBOM + risk-report generation
 //                             (build/Build.PackageGuard.cs). PackageGuard's policy-violation
