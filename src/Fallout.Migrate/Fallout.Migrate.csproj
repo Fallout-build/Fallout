@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Fallout.Tooling is referenced for NuGetVersionResolver, which looks up the versions to pin, and
+         for ProcessTasks, which SwitchGlobalToolStep uses to run `dotnet tool`. Using the framework's
+         own layers keeps this tool free of third-party lookup and process packages. See #583. -->
+    <ProjectReference Include="..\Fallout.Tooling\Fallout.Tooling.csproj" />
     <ProjectReference Include="..\Fallout.Utilities\Fallout.Utilities.csproj" />
   </ItemGroup>
 
