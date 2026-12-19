@@ -28,12 +28,7 @@ public static class CompletionUtility
         var rootElement = schema.RootElement;
         var definitions = rootElement.GetProperty("definitions").EnumerateObject().ToDictionary(x => x.Name, x => x);
 
-        var parameterProperties = rootElement.GetProperty("definitions").TryGetProperty("FalloutBuild", out var baseSchema)
-            ? baseSchema.GetProperty("properties").EnumerateObject()
-                .Concat(rootElement.GetProperty("allOf")[0].TryGetProperty("properties", out var properties)
-                    ? properties.EnumerateObject()
-                    : [])
-            : definitions["build"].Value.GetProperty("properties").EnumerateObject();
+        var parameterProperties = GetParameterProperties(rootElement, definitions);
 
         return parameterProperties
             .Where(filter)
@@ -79,6 +74,38 @@ public static class CompletionUtility
 
             throw new NotSupportedException();
         }
+    }
+
+    private static IEnumerable<JsonProperty> GetParameterProperties(JsonElement rootElement,
+        Dictionary<string, JsonProperty> definitions)
+    {
+        if (definitions.TryGetValue("FalloutBuild", out var falloutBuildSchemaProperty))
+        {
+            return GetSchemaProperties(rootElement, falloutBuildSchemaProperty.Value);
+        }
+
+        // Backward compatibility with NukeBuild projects not yet migrated
+        if (definitions.TryGetValue("NukeBuild", out var nukeBuildSchemaProperty))
+        {
+            return GetSchemaProperties(rootElement, nukeBuildSchemaProperty.Value);
+        }
+
+        if (definitions.TryGetValue("build", out var buildProperties))
+        {
+            return buildProperties.Value.GetProperty("properties").EnumerateObject();
+        }
+
+        // legacy build properties not found !
+        // return empty array to be coherent with GetSchemaProperties behavior if allOf[0].properties is not found.
+        return [];
+    }
+
+    private static IEnumerable<JsonProperty> GetSchemaProperties(JsonElement rootElement, JsonElement baseSchema)
+    {
+        return baseSchema.GetProperty("properties").EnumerateObject()
+            .Concat(rootElement.GetProperty("allOf")[0].TryGetProperty("properties", out var properties)
+                ? properties.EnumerateObject()
+                : []);
     }
 
     // ReSharper disable once CognitiveComplexity
