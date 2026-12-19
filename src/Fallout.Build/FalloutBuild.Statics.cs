@@ -8,7 +8,8 @@ using Fallout.Common.Execution;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
-using static Fallout.Common.Constants;
+using static Fallout.Core.Constants;
+using static Fallout.Build.Shared.FalloutPaths;
 
 namespace Fallout.Common;
 

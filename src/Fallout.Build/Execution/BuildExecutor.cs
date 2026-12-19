@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Fallout.Build.Execution;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
@@ -17,7 +18,7 @@ namespace Fallout.Common.Execution;
 internal static class BuildExecutor
 {
     // NOTE: no IFalloutBuild because of BuildAttemptFile + WriteTarget
-    private static AbsolutePath BuildAttemptFile => Constants.GetBuildAttemptFile(FalloutBuild.RootDirectory);
+    private static AbsolutePath BuildAttemptFile => FalloutPaths.GetBuildAttemptFile(FalloutBuild.RootDirectory);
 
     public static void Execute(FalloutBuild build, IReadOnlyCollection<string> skippedTargets)
     {

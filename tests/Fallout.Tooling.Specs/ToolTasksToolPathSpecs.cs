@@ -1,3 +1,4 @@
+using Fallout.Build.Shared;
 using Fallout.Common.Tooling;
 using FluentAssertions;
 using Xunit;
@@ -9,7 +10,7 @@ public class ToolTasksToolPathSpecs
 {
     public ToolTasksToolPathSpecs()
     {
-        var rootDirectory = Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory);
+        var rootDirectory = FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory);
         NuGetToolPathResolver.NuGetPackagesConfigFile = rootDirectory / "build" / "_build.csproj";
     }
 

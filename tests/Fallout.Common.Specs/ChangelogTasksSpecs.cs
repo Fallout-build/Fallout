@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.ChangeLog;
 using Fallout.Common.Git;
 using Fallout.Common.IO;
@@ -15,7 +16,7 @@ namespace Fallout.Common.Specs;
 
 public class ChangelogTasksSpecs
 {
-    private static AbsolutePath RootDirectory => Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
+    private static AbsolutePath RootDirectory => FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
 
     private static AbsolutePath PathToChangelogReferenceFiles =>
         RootDirectory / "tests" / "Fallout.Common.Specs" / "ChangelogReferenceFiles";

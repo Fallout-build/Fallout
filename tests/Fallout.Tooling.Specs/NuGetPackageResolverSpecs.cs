@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Common.Tooling;
 using FluentAssertions;
@@ -8,7 +9,7 @@ namespace Fallout.Common.Specs;
 
 public class NuGetPackageResolverSpecs
 {
-    private static AbsolutePath RootDirectory => Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
+    private static AbsolutePath RootDirectory => FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
 
     private static AbsolutePath ProjectFile => RootDirectory / "tests" / "Fallout.Tooling.Specs" / "Fallout.Tooling.Specs.csproj";
 
