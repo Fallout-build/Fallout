@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using Fallout.Build.Execution;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
+using Fallout.Core;
 
 namespace Fallout.Common.Execution;
 
@@ -10,7 +12,7 @@ internal class HandleVisualStudioDebuggingAttribute : BuildExtensionAttributeBas
 {
     private const int TimeoutInMilliseconds = 10_000;
 
-    private AbsolutePath VisualStudioDebugFile => Constants.GetVisualStudioDebugFile(Build.RootDirectory);
+    private AbsolutePath VisualStudioDebugFile => FalloutPaths.GetVisualStudioDebugFile(Build.RootDirectory);
 
     public void OnBuildCreated(IReadOnlyCollection<ExecutableTarget> executableTargets)
     {
