@@ -15,17 +15,30 @@ namespace Fallout.Migrate;
 /// <param name="rootDirectory">The repository root to migrate.</param>
 /// <param name="dryRun">When <c>true</c>, reports intended changes without writing them.</param>
 /// <param name="log">The writer steps use to report progress.</param>
-internal sealed class Migration(AbsolutePath rootDirectory, bool dryRun, TextWriter log)
+/// <param name="switchGlobalTool">
+/// When <c>true</c>, <see cref="SwitchGlobalToolStep"/> may change machine-wide tool installs.
+/// </param>
+internal sealed class Migration(
+    AbsolutePath rootDirectory,
+    bool dryRun,
+    TextWriter log,
+    bool switchGlobalTool = false)
 {
     /// <summary>
     /// The steps executed by <see cref="RunAsync"/>, in order. <see cref="ResolveFalloutVersionStep"/> must
-    /// run first, since later steps read <see cref="MigrationContext.FalloutVersion"/> from it.
+    /// run first, since later steps read <see cref="MigrationContext.FalloutVersion"/> and
+    /// <see cref="MigrationContext.ToolVersion"/> from it. <see cref="RewriteToolManifestStep"/> runs
+    /// right after the confirmation, so it can stop the migration before any file is written when it
+    /// cannot resolve a tool version. <see cref="SwitchGlobalToolStep"/> runs later: the manifest
+    /// rewrite fixes the repo, the switch fixes the machine, and doing the repo first means an
+    /// interrupted run still leaves the committed state correct.
     /// </summary>
     private static readonly IReadOnlyList<IMigrationStep> steps =
     [
         new ResolveFalloutVersionStep(),
         new VerifyBuildTargetFrameworkStep(),
         new ConfirmMigrationStep(),
+        new RewriteToolManifestStep(),
         new RewriteCsprojsStep(),
         new RemoveNugetFrameworkPinStep(),
         new RemoveRelatedNugetPinsStep(),
@@ -33,23 +46,31 @@ internal sealed class Migration(AbsolutePath rootDirectory, bool dryRun, TextWri
         new RewriteCsFilesStep(),
         new RewriteBootstrapScriptsStep(),
         new CleanupBootstrapScriptsStep(),
+        new SwitchGlobalToolStep(),
         new RenameNukeDirectoryStep()
     ];
 
     /// <summary>
     /// Runs every step in <see cref="steps"/> against a fresh <see cref="MigrationContext"/>, stopping
-    /// early if <see cref="ConfirmMigrationStep"/> (or any later step) sets <see cref="Summary.Cancelled"/>.
+    /// early if <see cref="ConfirmMigrationStep"/> (or any later step) sets <see cref="Summary.Cancelled"/>,
+    /// or any step sets <see cref="Summary.Failure"/>.
     /// </summary>
     /// <returns>A <see cref="Summary"/> of the files changed, edits made, and any warnings.</returns>
     public async Task<Summary> RunAsync()
     {
         var summary = new Summary();
-        var context = new MigrationContext(rootDirectory, dryRun, log);
+        var context = new MigrationContext
+        {
+            RootDirectory = rootDirectory,
+            DryRun = dryRun,
+            Log = log,
+            SwitchGlobalTool = switchGlobalTool
+        };
 
-        foreach (var step in steps)
+        foreach (IMigrationStep step in steps)
         {
             await step.ExecuteAsync(context, summary);
-            if (summary.Cancelled)
+            if (summary.Cancelled || summary.Failure is not null)
             {
                 break;
             }
