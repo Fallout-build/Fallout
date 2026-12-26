@@ -23,7 +23,9 @@ public class ProgramSpecs : IDisposable
 
     private readonly AbsolutePath tempDirectory;
     private readonly AbsolutePath csproj;
-    private readonly string originalCsproj;
+    private readonly IDisposable workingDirectory;
+    private readonly StringWriter output = new();
+    private readonly CommandApp<MigrateCommand> app;
 
     public ProgramSpecs()
     {
@@ -32,56 +34,62 @@ public class ProgramSpecs : IDisposable
         (tempDirectory / "build").CreateDirectory();
         (tempDirectory / ".nuke").CreateDirectory();
         csproj = tempDirectory / "build" / "_build.csproj";
-        csproj.WriteAllText(OriginalCsproj);
-        originalCsproj = csproj.ReadAllText();
+        csproj.WriteAllText(OriginalCsproj, eofLineBreak: false);
+
+        // The specs pass no path argument, so the tool would migrate the working directory.
+        workingDirectory = tempDirectory.SwitchWorkingDirectory();
+
+        // Give the app its own console. The shared AnsiConsole.Console keeps the Console.Out
+        // it saw first, so Console.SetOut misses its output once another spec has used it.
+        app = Program.CreateApp();
+        app.Configure(config => config.ConfigureConsole(
+            AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(output) })));
     }
 
     [Fact]
     public async Task Unknown_option_fails_and_changes_nothing()
     {
         // Act
-        var (exitCode, _) = await Run("--bogus-flag");
+        var exitCode = await app.RunAsync(["--bogus-flag"], TestContext.Current.CancellationToken);
 
         // Assert
         exitCode.Should().NotBe(0);
-        AssertNothingMigrated();
+        csproj.ReadAllText().Should().Be(OriginalCsproj);
+        (tempDirectory / ".nuke").DirectoryExists().Should().BeTrue();
+        (tempDirectory / ".fallout").DirectoryExists().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Arguments_after_a_double_dash_fail_and_change_nothing()
+    {
+        // Act
+        var exitCode = await app.RunAsync(["--", "--dry-run"], TestContext.Current.CancellationToken);
+
+        // Assert
+        exitCode.Should().NotBe(0);
+        output.ToString().Should().Contain("--dry-run");
+        csproj.ReadAllText().Should().Be(OriginalCsproj);
+        (tempDirectory / ".nuke").DirectoryExists().Should().BeTrue();
+        (tempDirectory / ".fallout").DirectoryExists().Should().BeFalse();
     }
 
     [Fact]
     public async Task Version_option_prints_version_and_changes_nothing()
     {
         // Act
-        var (exitCode, output) = await Run("--version");
+        var exitCode = await app.RunAsync(["--version"], TestContext.Current.CancellationToken);
 
         // Assert
-        exitCode.Should().Be(0, output);
-        output.Trim().Should().NotBeEmpty();
-        AssertNothingMigrated();
-    }
-
-    // No path argument: the tool then migrates the working directory, which is the case in the issue.
-    private async Task<(int ExitCode, string Output)> Run(string option)
-    {
-        // Give the app its own console. The shared AnsiConsole.Console keeps the Console.Out
-        // it saw first, so Console.SetOut misses its output once another spec has used it.
-        var writer = new StringWriter();
-        var app = Program.CreateApp();
-        app.Configure(config => config.ConfigureConsole(
-            AnsiConsole.Create(new AnsiConsoleSettings { Out = new AnsiConsoleOutput(writer) })));
-        using var _ = tempDirectory.SwitchWorkingDirectory();
-        var exitCode = await app.RunAsync([option]);
-        return (exitCode, writer.ToString());
-    }
-
-    private void AssertNothingMigrated()
-    {
-        csproj.ReadAllText().Should().Be(originalCsproj);
+        exitCode.Should().Be(0, "--version is a valid option");
+        output.ToString().Should().MatchRegex(@"^(\d+\.\d+\.\d+|LOCAL)");
+        csproj.ReadAllText().Should().Be(OriginalCsproj);
         (tempDirectory / ".nuke").DirectoryExists().Should().BeTrue();
         (tempDirectory / ".fallout").DirectoryExists().Should().BeFalse();
     }
 
     public void Dispose()
     {
+        workingDirectory.Dispose();
         tempDirectory.DeleteDirectory();
     }
 }

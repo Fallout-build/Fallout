@@ -1,5 +1,5 @@
-using System.Reflection;
 using System.Threading.Tasks;
+using Fallout.Common.Utilities;
 using Spectre.Console.Cli;
 
 namespace Fallout.Migrate;
@@ -28,10 +28,11 @@ public static class Program
         app.Configure(config =>
         {
             config.SetApplicationName("fallout-migrate");
-            config.SetApplicationVersion(
-                typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-                ?? "unknown");
+            config.SetApplicationVersion(typeof(Program).Assembly.GetVersionText());
+
+            // Fail on an unknown option. By default Spectre ignores it and runs the migration.
             config.Settings.StrictParsing = true;
+
             config.AddExample("--dry-run");
             config.AddExample("path/to/repo");
         });
