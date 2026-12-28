@@ -1,3 +1,4 @@
+using Fallout.Build.Shared;
 using Fallout.Common.Git;
 using Fallout.Common.IO;
 using Fallout.Common.Tools.GitHub;
@@ -8,7 +9,7 @@ namespace Fallout.Common.Specs;
 
 public class GitHubTasksSpecs
 {
-    private static AbsolutePath RootDirectory => Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
+    private static AbsolutePath RootDirectory => FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
 
     [Fact]
     public void GitHubRepositoryFromLocalDirectorySpec()

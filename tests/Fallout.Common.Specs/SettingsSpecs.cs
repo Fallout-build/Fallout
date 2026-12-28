@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Common.Tooling;
 using Fallout.Common.Tools.CorFlags;
@@ -22,7 +23,7 @@ namespace Fallout.Common.Specs;
 
 public class SettingsSpecs
 {
-    private static AbsolutePath RootDirectory => Constants.TryGetRootDirectoryFrom(Directory.GetCurrentDirectory()).NotNull();
+    private static AbsolutePath RootDirectory => FalloutPaths.TryGetRootDirectoryFrom(Directory.GetCurrentDirectory()).NotNull();
 
     [Fact]
     public void TestCommon()

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Serilog;
 
@@ -9,7 +10,7 @@ namespace Fallout.Common.Execution;
 
 internal class HandleReSharperSurrogateArgumentsAttribute : BuildExtensionAttributeBase, IOnBuildCreated
 {
-    private AbsolutePath ReSharperSurrogateFile => Constants.GetReSharperSurrogateFile(Build.RootDirectory);
+    private AbsolutePath ReSharperSurrogateFile => FalloutPaths.GetReSharperSurrogateFile(Build.RootDirectory);
 
     public void OnBuildCreated(IReadOnlyCollection<ExecutableTarget> executableTargets)
     {

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Fallout.Common;
 using Fallout.Common.IO;
-using static Fallout.Common.Constants;
+using static Fallout.Core.Constants;
+using static Fallout.Build.Shared.FalloutPaths;
 
 namespace Fallout.Cli.Commands.Navigation;
 

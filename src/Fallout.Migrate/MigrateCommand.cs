@@ -53,11 +53,17 @@ internal sealed class MigrateCommand : AsyncCommand<MigrateSettings>
 
         PrintBanner(rootDirectory, settings.DryRun);
 
-        var migration = new Migration(rootDirectory, settings.DryRun, Console.Out);
+        var migration = new Migration(rootDirectory, settings.DryRun, Console.Out, settings.SwitchGlobalTool);
         Summary summary = await migration.RunAsync();
 
         if (summary.Cancelled)
         {
+            return 1;
+        }
+
+        if (summary.Failure is not null)
+        {
+            Console.Error.WriteLine($"error: {summary.Failure}");
             return 1;
         }
 

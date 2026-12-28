@@ -3,12 +3,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Cli.Commands;
 using Fallout.Cli.Commands.Navigation;
 using Fallout.Cli.Prompts;
 using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
+using Fallout.Core;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Fallout.Cli;
@@ -25,7 +27,7 @@ internal class Program
 
             var buildScript = rootDirectory != null
                 ? rootDirectory.GetFiles(CliConventions.CurrentBuildScriptName, depth: 2)
-                    .FirstOrDefault(x => Constants.TryGetRootDirectoryFrom(x.Parent) == rootDirectory)
+                    .FirstOrDefault(x => FalloutPaths.TryGetRootDirectoryFrom(x.Parent) == rootDirectory)
                 : null;
 
             using var services = BuildServiceProvider();
@@ -90,6 +92,6 @@ internal class Program
             return EnvironmentInfo.WorkingDirectory;
         }
 
-        return Constants.TryGetRootDirectoryFrom(Directory.GetCurrentDirectory());
+        return FalloutPaths.TryGetRootDirectoryFrom(Directory.GetCurrentDirectory());
     }
 }

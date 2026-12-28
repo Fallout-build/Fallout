@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Reflection;
 using Fallout.Core.Planning;
 using FluentAssertions;
@@ -56,6 +58,51 @@ public class ArchitectureFitnessSpecs
         result.IsSuccessful.Should().BeTrue(
             because: "Fallout.Core sits at the bottom and must reference no other Fallout project; " +
                      "offending types: " + FailingTypes(result));
+    }
+
+    /// <summary>
+    /// Namespaces that predate this rule and cannot be corrected yet. <c>Fallout.Common.Execution</c>
+    /// holds <c>ExecutionStatus</c> and <c>ITargetModel</c>, both lifted into Core by the
+    /// de-statification work and both <c>public</c> — renaming their namespace is a breaking change,
+    /// so it is batched to the yearly major cut (AGENTS.md rule #1). The list is frozen: it is a
+    /// baseline to shrink, never to grow.
+    /// </summary>
+    private static readonly string[] GrandfatheredNamespaces = ["Fallout.Common.Execution"];
+
+    /// <summary>
+    /// Single types that predate this rule. <c>Retirement</c> is <c>public</c> and consumers use it
+    /// in <c>[Obsolete]</c> messages, so moving it out of <c>Fallout.Common</c> is a breaking change.
+    /// It is listed by type, not namespace, so the rest of <c>Fallout.Common</c> stays forbidden.
+    /// The list is frozen: shrink it, never grow it.
+    /// </summary>
+    private static readonly string[] GrandfatheredTypes = ["Fallout.Common.Retirement"];
+
+    /// <summary>
+    /// Core is the innermost ring, so it must not declare a type under an outer layer's namespace.
+    /// It owns <c>Fallout.Core.*</c> and nothing else. A type sitting in, say,
+    /// <c>Fallout.Common</c> while shipping in <c>Fallout.Core.dll</c> inverts the onion in naming
+    /// even when the reference direction is legal, which the dependency tests above cannot see.
+    /// </summary>
+    [Fact]
+    public void Core_declares_no_type_in_an_outer_layer_namespace()
+    {
+        // Arrange
+        var coreTypes = CoreAssembly.GetTypes()
+            .Where(x => !GrandfatheredTypes.Contains(x.FullName));
+
+        // Act
+        var offenders = coreTypes
+            .Select(x => x.Namespace)
+            .Where(x => x is not null && x.StartsWith("Fallout", StringComparison.Ordinal))
+            .Where(x => !x!.StartsWith("Fallout.Core", StringComparison.Ordinal))
+            .Where(x => !GrandfatheredNamespaces.Contains(x))
+            .Distinct()
+            .ToList();
+
+        // Assert
+        offenders.Should().BeEmpty(
+            because: "Fallout.Core may only declare types under Fallout.Core.*; " +
+                     "offending namespaces: " + string.Join(", ", offenders));
     }
 
     private static string FailingTypes(NetArchTest.Rules.TestResult result) =>

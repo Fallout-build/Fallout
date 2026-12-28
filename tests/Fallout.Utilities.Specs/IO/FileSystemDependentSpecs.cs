@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Xunit;
 
@@ -26,7 +27,7 @@ public abstract class FileSystemDependentSpecs
         TestName = TestContext.Current.TestMethod.NotNull().MethodName;
 
         ExecutionDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location).NotNull();
-        RootDirectory = Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory);
+        RootDirectory = FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory);
         TestProjectDirectory = ExecutionDirectory.FindParentOrSelf(x => x.ContainsFile("*.csproj"));
         TestTempDirectory = ExecutionDirectory / "temp" / $"{GetType().Name}.{TestName}";
 

@@ -1,4 +1,5 @@
 using System.Linq;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Solutions;
 using FluentAssertions;
@@ -8,7 +9,7 @@ namespace Fallout.Common.Specs;
 
 public class SolutionModelSpecs
 {
-    private static AbsolutePath RootDirectory => Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
+    private static AbsolutePath RootDirectory => FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
 
     private static AbsolutePath SolutionFile => RootDirectory / "fallout.slnx";
 

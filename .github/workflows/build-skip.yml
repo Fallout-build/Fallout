@@ -49,6 +49,9 @@ on:
       - '.assets/**'
       - '**/*.md'
 
+permissions:
+  contents: read
+
 jobs:
   ubuntu-latest:
     name: ubuntu-latest

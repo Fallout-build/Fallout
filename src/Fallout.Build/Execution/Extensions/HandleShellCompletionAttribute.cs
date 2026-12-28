@@ -5,7 +5,8 @@ using Fallout.Build.Execution;
 using Fallout.Common.CI;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
-using static Fallout.Common.Constants;
+using static Fallout.Core.Constants;
+using static Fallout.Build.Shared.FalloutPaths;
 
 namespace Fallout.Common.Execution;
 
@@ -34,16 +35,16 @@ internal class HandleShellCompletionAttribute : BuildExtensionAttributeBase, IOn
         {
             var buildSchema = SchemaUtility.GetJsonString(Build);
             var buildSchemaFile = GetBuildSchemaFile(Build.RootDirectory);
-            buildSchemaFile.WriteAllText(buildSchema);
+            buildSchemaFile.WriteGeneratedText(buildSchema);
 
             var parametersFile = GetDefaultParametersFile(Build.RootDirectory);
             if (!parametersFile.Exists())
             {
-                parametersFile.WriteAllText($$"""
-                                              {
-                                                "$schema": "./{{BuildSchemaFileName}}"
-                                              }
-                                              """);
+                parametersFile.WriteGeneratedText($$"""
+                                                    {
+                                                      "$schema": "./{{BuildSchemaFileName}}"
+                                                    }
+                                                    """);
             }
         }
         else if (ParameterService.GetPositionalArgument<string>(0) == ":complete")

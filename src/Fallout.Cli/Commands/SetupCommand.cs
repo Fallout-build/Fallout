@@ -14,7 +14,7 @@ using Fallout.Common.Tooling;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
 using Spectre.Console;
-using static Fallout.Common.Constants;
+using static Fallout.Core.Constants;
 using static Fallout.Common.EnvironmentInfo;
 using static Fallout.Common.Utilities.TemplateUtility;
 
@@ -151,7 +151,7 @@ internal sealed class SetupCommand : IFalloutCommand
 
         buildProjectFile.WriteAllLines(
             FillTemplate(
-                scaffolder.GetTemplate("_build.csproj"),
+                scaffolder.GetTemplate("_build.csproj.template"),
                 GetDictionary(
                     new
                     {

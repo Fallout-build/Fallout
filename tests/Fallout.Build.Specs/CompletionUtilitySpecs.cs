@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Fallout.Build.Shared;
 using Fallout.Common.IO;
 using Fallout.Common.Utilities;
 using FluentAssertions;
+using Fallout.Core;
 using Fallout.Testing;
 using Xunit;
 
@@ -12,7 +14,7 @@ namespace Fallout.Common.Specs;
 
 public class CompletionUtilitySpecs
 {
-    private static AbsolutePath RootDirectory => Constants.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
+    private static AbsolutePath RootDirectory => FalloutPaths.TryGetRootDirectoryFrom(EnvironmentInfo.WorkingDirectory).NotNull();
 
     private static AbsolutePath TestDirectory => RootDirectory / "tests" / "Fallout.Build.Specs";
 

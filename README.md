@@ -23,7 +23,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open issues](https://img.shields.io/github/issues/Fallout-build/Fallout)](https://github.com/Fallout-build/Fallout/issues)
 [![Open PRs](https://img.shields.io/github/issues-pr/Fallout-build/Fallout)](https://github.com/Fallout-build/Fallout/pulls)
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/ChrisonSimtian?label=sponsor&logo=githubsponsors&color=EA4AAA)](https://github.com/sponsors/ChrisonSimtian)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/Fallout-build?label=sponsor&logo=githubsponsors&color=EA4AAA)](https://github.com/sponsors/Fallout-build)
 
 ## Based on NUKE
 
@@ -49,17 +49,25 @@ dotnet tool install -g Fallout.GlobalTool
 
 The CLI installs as `fallout`. Verify with `fallout --help`.
 
+### Windows portable zip
+
+Each release also carries `fallout-win-x64.zip` and `fallout-win-arm64.zip` on the [Releases page](https://github.com/Fallout-build/Fallout/releases). Each zip holds `fallout.exe` and its files. Unzip it, then put the folder on your `PATH`.
+
+The zips are framework-dependent. They need the .NET 10 runtime (or a newer one) installed. Verify with `fallout --version`.
+
 > [!NOTE]
 > **Coming from NUKE's `10.x` tool?** Nothing to do — `Fallout.GlobalTool` is the same package id you already have pinned, so `dotnet tool update` just works. The only exception is the short-lived `Fallout.GlobalTools` (plural) id: if you installed `10.4.0-rc.4` from it, uninstall it and reinstall from `Fallout.GlobalTool` so you don't have two tools claiming the `fallout` command.
 >
 > ```sh
 > dotnet tool uninstall -g Fallout.GlobalTools
 > ```
+>
+> Same for a repo that pins a retired id in `.config/dotnet-tools.json`: change the version along with the id, because the pin you have does not exist under `Fallout.GlobalTool`. `fallout-migrate` does both. Add `--switch-global-tool` to move your global install too. See [Moving off a retired tool package id](docs/Migration/tool-package-id.md).
 
 For per-repo manifest pinning (`.config/dotnet-tools.json`), project setup, and shell completion, see the [Installation guide on docs.fallout.build](https://docs.fallout.build/getting-started/installation).
 
 > [!NOTE]
-> **Channels.** Stable releases use **classic semver** (`MAJOR.MINOR.PATCH`) and ship from `main`, staying on `10.x` (e.g. `10.5.3`) until a breaking change is actually needed — v11 is deferred as long as possible, so Dependabot/Renovate upgrades within `10.x` are always safe. Releases reach `main` through a `release/vX.Y` branch, cut on demand from `develop`. Releases publish to GitHub Packages, and to nuget.org if you opt in. The `develop` trunk publishes a faster `…-preview.…` prerelease to **GitHub Packages only** — add the GitHub Packages feed and a prerelease version range to opt in. The older `support/v10` line covers versions before `10.4`, and gets security and critical fixes only. See [ADR-0009](docs/adr/0009-gitflow-and-semver-reversion.md) and [docs/branching-and-release.md](docs/branching-and-release.md) for the full model.
+> **Channels.** Stable releases use **classic semver** (`MAJOR.MINOR.PATCH`) and ship from `main`, staying on `10.x` (e.g. `10.5.3`) until a breaking change is actually needed — v11 is deferred as long as possible, so Dependabot/Renovate upgrades within `10.x` are always safe. Releases reach `main` through a `release/vX.Y` branch, cut on demand from `develop`. GA releases and `-rc` tags publish to **nuget.org** and GitHub Packages. The `develop` trunk publishes an `-alpha.N` prerelease, and `release/vX.Y` branches publish `-beta.N`, both to **GitHub Packages only** — add the GitHub Packages feed and a prerelease version range to opt in. The older `support/v10` line covers versions before `10.4`, and gets security and critical fixes only. See [ADR-0009](docs/adr/0009-gitflow-and-semver-reversion.md) and [docs/branching-and-release.md](docs/branching-and-release.md) for the full model.
 
 ## Table of Contents
 
@@ -77,14 +85,14 @@ Fallout (NUKE's successor) brings your build automation to an even level with ev
 
 ## Build Status
 
-CI runs on every PR targeting `develop`, `main`, `release/*`, or `support/*`, via `build.yml` (Linux). Its `ubuntu-latest` job is the only required status check. Cross-platform Test+Pack (Windows + macOS) only runs on PRs into `main` / `release/*` / `support/*`, and on `v*` tag pushes, via `build-cross-platform.yml` — not on routine `develop` work. Every push to `develop` publishes a `…-preview` prerelease to **GitHub Packages** under the reserved `Fallout.*` prefix. **Stable** releases fire from `main` tags via `.github/workflows/publish-packages-release.yml` (GitHub Packages + GitHub Releases by default; nuget.org by opt-in). Docs-only PRs go through a no-op companion workflow (`build-skip`), so branch protection is satisfied without spending CI minutes on a real build.
+CI runs on every PR targeting `develop`, `main`, `release/*`, or `support/*`, via `build.yml` (Linux). Its `ubuntu-latest` job is the only required status check. Cross-platform Test+Pack (Windows + macOS) only runs on PRs into `main` / `release/*` / `support/*`, and on `v*` tag pushes, via `build-cross-platform.yml` — not on routine `develop` work. Every push to `develop` publishes an `-alpha.N` prerelease to **GitHub Packages** under the reserved `Fallout.*` prefix. **Stable** releases fire from `main` tags via `.github/workflows/publish-packages-release.yml`: nuget.org (GA and `-rc` tags only), GitHub Packages and GitHub Releases. Docs-only PRs go through a no-op companion workflow (`build-skip`), so branch protection is satisfied without spending CI minutes on a real build.
 
 | Workflow | Status | Trigger |
 |---|---|---|
 | [`build`](.github/workflows/build.yml) | [![build](https://img.shields.io/github/actions/workflow/status/Fallout-build/Fallout/build.yml?event=pull_request&label=&logo=ubuntu&logoColor=white&style=flat-square)](https://github.com/Fallout-build/Fallout/actions/workflows/build.yml) | PR to `develop` / `main` / `release/*` / `support/*` (code paths) — job `ubuntu-latest` is the **required check** |
 | [`build-cross-platform`](.github/workflows/build-cross-platform.yml) | [![build-cross-platform](https://img.shields.io/github/actions/workflow/status/Fallout-build/Fallout/build-cross-platform.yml?event=pull_request&label=&logo=github&logoColor=white&style=flat-square)](https://github.com/Fallout-build/Fallout/actions/workflows/build-cross-platform.yml) | PR to `main` / `release/*` / `support/*` or `v*` tag push — Windows + macOS (release intent) |
-| [`publish-packages-preview`](.github/workflows/publish-packages-preview.yml) | [![publish-packages-preview](https://img.shields.io/github/actions/workflow/status/Fallout-build/Fallout/publish-packages-preview.yml?branch=develop&label=&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/Fallout-build/Fallout/actions/workflows/publish-packages-preview.yml) | push to `develop` → `…-preview` prerelease to GitHub Packages |
-| [`publish-packages-release`](.github/workflows/publish-packages-release.yml) | [![publish-packages-release](https://img.shields.io/github/actions/workflow/status/Fallout-build/Fallout/publish-packages-release.yml?event=push&label=&logo=nuget&logoColor=white&style=flat-square)](https://github.com/Fallout-build/Fallout/actions/workflows/publish-packages-release.yml) | tag push on `main` (GA), `release/vX.Y` (rc), or `support/*` (legacy/retired) — nuget.org opt-in |
+| [`publish-packages-preview`](.github/workflows/publish-packages-preview.yml) | [![publish-packages-preview](https://img.shields.io/github/actions/workflow/status/Fallout-build/Fallout/publish-packages-preview.yml?branch=develop&label=&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/Fallout-build/Fallout/actions/workflows/publish-packages-preview.yml) | push to `develop` → `-alpha.N` prerelease to GitHub Packages |
+| [`publish-packages-release`](.github/workflows/publish-packages-release.yml) | [![publish-packages-release](https://img.shields.io/github/actions/workflow/status/Fallout-build/Fallout/publish-packages-release.yml?event=push&label=&logo=nuget&logoColor=white&style=flat-square)](https://github.com/Fallout-build/Fallout/actions/workflows/publish-packages-release.yml) | tag push on `main` (GA), `release/vX.Y` (rc), or `support/*` (legacy/retired) — GA and `-rc` go to nuget.org |
 
 Multi-provider CI support (Azure Pipelines, GitLab, TeamCity, AppVeyor) was removed during the takeover and is being revived demand-driven — see [#8](https://github.com/Fallout-build/Fallout/issues/8).
 
