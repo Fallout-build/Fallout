@@ -7,7 +7,7 @@ namespace Fallout.Migrate.Steps;
 
 /// <summary>
     /// Removes explicit <c>NuGet.Frameworks</c> pins from <c>_build.csproj</c> and from
-    /// <c>Directory.Packages.props</c> when migrating to Fallout 10.5 or later.
+    /// <c>Directory.Packages.props</c> when migrating to Fallout 10.6 or later.
     /// A central pin is kept when another project still references the package.
     /// </summary>
 internal sealed class RemoveNugetFrameworkPinStep : IMigrationStep
@@ -111,11 +111,11 @@ internal sealed class RemoveNugetFrameworkPinStep : IMigrationStep
     /// <inheritdoc />
     public Task ExecuteAsync(MigrationContext context, Summary summary)
     {
-        // #677 (NuGet versions aligned with the SDK) shipped in 10.5.0.
+        // Before 10.6.0, a build on the .NET 11 SDK needs the pin to load projects (#731).
         // Keep the pin when the target is older, or when the version cannot be parsed.
         Version.TryParse(context.FalloutVersion, out Version versionGate);
 
-        if (versionGate is null || versionGate < Version.Parse("10.5.0"))
+        if (versionGate is null || versionGate < Version.Parse("10.6.0"))
         {
             return Task.CompletedTask;
         }
