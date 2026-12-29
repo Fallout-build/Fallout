@@ -82,7 +82,7 @@ Images, logos, and other non-code binary content live under `.assets/`. The lead
 | `Fallout.Persistence.Solution` | same | Library | netstandard2.0, net8.0, net10.0 | Parser for `.sln` / `.slnx` files. Originally Microsoft's `SolutionPersistence` library (MIT), now owned by Fallout. Mostly `internal`. |
 | `Fallout.Solution` | same | Library | netstandard2.0, net10.0 | Public API over that parser: `Solution`, `Project`, `SolutionFolder`. |
 | `Fallout.Tooling` | same | Library | netstandard2.0, net10.0 | Runtime for tool wrappers: tool settings, running processes, resolving NuGet packages. |
-| `Fallout.ProjectModel` | same | Library | net8.0, net9.0, net10.0 | Loads `.csproj` files through MSBuild (`ParseProject`, `GetMSBuildProject`). Uses MSBuildLocator to load the MSBuild of the installed SDK at runtime. |
+| `Fallout.ProjectModel` | same | Library | net8.0, net9.0, net10.0 | Loads `.csproj` files through MSBuild (`ParseProject`, `GetMSBuildProject`). Uses MSBuildLocator to find the MSBuild of the installed SDK at runtime, and loads it with the SDK's own NuGet assemblies in a separate `AssemblyLoadContext`. |
 | `Fallout.Build` | same | Library | net10.0 | The build engine: `FalloutBuild`, targets, parameters, execution, logging, CI/CD attributes. |
 | `Fallout.Common` | same | Library | net10.0 | The main package build projects reference: generated tool wrappers, CI integrations, Git/GitHub, Azure Key Vault, ChangeLog, value-injection attributes. Also ships the MSBuild props/targets, the MSBuild tasks and the source generator. |
 | `Fallout.Components` | same | Library | net10.0 | Reusable build interfaces: `ICompile`, `IPack`, `ITest`, `ICreateGitHubRelease`, and so on. |
