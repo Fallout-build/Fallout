@@ -121,6 +121,49 @@ public class NuGetToolPathResolverSpecs : IDisposable
     }
 
     [Fact]
+    public void The_target_framework_of_a_build_is_read_as_a_folder_name()
+    {
+        // Arrange
+        // This spec project targets net10.0. The entry assembly can be an IDE test runner with another framework.
+        var buildAssembly = typeof(NuGetToolPathResolverSpecs).Assembly;
+
+        // Act
+        var framework = NuGetToolPathResolver.FindTargetFramework(buildAssembly);
+
+        // Assert
+        framework.Should().Be("net10.0");
+    }
+
+    [Fact]
+    public void The_highest_framework_version_is_used_without_a_matching_folder()
+    {
+        // Arrange
+        Write(_root / "sample.tool" / "tools" / "net8.0" / "any" / "sample.dll", "");
+        Write(_root / "sample.tool" / "tools" / "net9.0" / "any" / "sample.dll", "");
+        Write(_root / "sample.tool" / "tools" / "net10.0" / "any" / "sample.dll", "");
+
+        // Act
+        var path = NuGetToolPathResolver.GetPackageExecutable("sample.tool", "sample.dll", framework: "net11.0");
+
+        // Assert
+        path.Should().Contain(Path.Combine("net10.0", "any"));
+    }
+
+    [Fact]
+    public void The_newest_dotnet_framework_folder_is_used_without_a_matching_folder()
+    {
+        // Arrange
+        Write(_root / "sample.tool" / "tools" / "net472" / "sample.dll", "");
+        Write(_root / "sample.tool" / "tools" / "net48" / "sample.dll", "");
+
+        // Act
+        var path = NuGetToolPathResolver.GetPackageExecutable("sample.tool", "sample.dll", framework: "net11.0");
+
+        // Assert
+        path.Should().Contain(Path.Combine("tools", "net48"));
+    }
+
+    [Fact]
     public void Current_runtime_is_chosen_when_another_runtime_sits_beside_it()
     {
         // Arrange

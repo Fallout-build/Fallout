@@ -18,11 +18,10 @@ namespace Fallout.Common.Tools.GitVersion;
 public class GitVersionAttribute : ValueInjectionAttributeBase
 {
     /// <summary>
-    /// The <c>net10.0</c> tool folder published by GitVersion 7.
-    /// It runs on the .NET 10 runtime, including a build that targets a later framework.
+    /// The target framework folder of the GitVersion package to run, such as <c>net10.0</c>.
+    /// When it is <c>null</c>, the folder that matches the target framework of the build is used.
+    /// When no folder matches, the folder with the highest framework version is used.
     /// </summary>
-    public const string Net10ToolFramework = "net10.0";
-
     public string Framework { get; set; }
 
     public bool DisableOnUnix { get; set; }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Fallout.Common.Utilities;
 using Fallout.Common.Utilities.Collections;
@@ -123,13 +124,13 @@ public static class NuGetToolPathResolver
             return GetPackageExecutable(frameworks.Single());
         }
 
-        framework ??= (Assembly.GetEntryAssembly()?.GetCustomAttribute<TargetFrameworkAttribute>()
-            ?.FrameworkDisplayName?.Replace(".NET ", "net")).NotNull();
+        framework ??= FindTargetFramework(Assembly.GetEntryAssembly()).NotNull();
 
         var sortedFrameworks = frameworks.Select(x => x.Key)
             .OrderBy(x => x == framework)
             .ThenBy(x => x.Contains("."))
             .ThenBy(x => !x.StartsWith("netcore"))
+            .ThenBy(GetFrameworkVersion)
             .ThenBy(x => x)
             .Reverse();
 
@@ -214,6 +215,25 @@ public static class NuGetToolPathResolver
 
             throw new Exception("Not reachable");
         }
+    }
+
+    /// <summary>
+    /// Returns the target framework of <paramref name="assembly"/> as a folder name, such as <c>net10.0</c>.
+    /// Returns <c>null</c> when there is no assembly, or when it does not state its target framework.
+    /// </summary>
+    internal static string FindTargetFramework(Assembly assembly)
+    {
+        return assembly?.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkDisplayName?.Replace(".NET ", "net");
+    }
+
+    /// <summary>
+    /// Reads the version from a framework folder name, so that <c>net9.0</c> sorts before <c>net10.0</c>.
+    /// Returns <c>0.0</c> for a name without a dotted version, such as <c>net472</c>.
+    /// </summary>
+    private static Version GetFrameworkVersion(string framework)
+    {
+        Match match = Regex.Match(framework, @"^net(?:coreapp|standard)?(\d+\.\d+)", RegexOptions.IgnoreCase);
+        return match.Success ? Version.Parse(match.Groups[1].Value) : new Version(0, 0);
     }
 
     private static bool IsTargetFrameworkMoniker(string name)
