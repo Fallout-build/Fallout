@@ -11,7 +11,7 @@ namespace Fallout.Migrate.Specs;
 
 public class RemoveNugetFrameworkPinStepSpecs : IDisposable
 {
-    private const string TestFalloutVersion = "10.5.0";
+    private const string TestFalloutVersion = "10.6.0";
 
     private readonly AbsolutePath tempDirectory;
     private readonly MigrationContext context;
@@ -62,7 +62,7 @@ public class RemoveNugetFrameworkPinStepSpecs : IDisposable
     }
 
     [Fact]
-    public async Task Explicit_nuget_framework_pin_is_left_alone_for_version_prior_10_5()
+    public async Task Explicit_nuget_framework_pin_is_left_alone_for_version_prior_10_6()
     {
         // Arrange
         var project = tempDirectory / "_build.csproj";
@@ -76,7 +76,7 @@ public class RemoveNugetFrameworkPinStepSpecs : IDisposable
             </Project>
             """;
         project.WriteAllText(input, eofLineBreak: false);
-        context.FalloutVersion = "10.4.0";
+        context.FalloutVersion = "10.5.2";
 
         // Act
         await new RemoveNugetFrameworkPinStep().ExecuteAsync(context, summary);

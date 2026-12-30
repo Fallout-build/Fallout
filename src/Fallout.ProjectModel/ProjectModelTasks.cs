@@ -52,6 +52,14 @@ public static class ProjectModelTasks
             }
 
             var sdkDirectory = (AbsolutePath)(TryFromBasePath() ?? TryFromSdkList());
+            Register(sdkDirectory);
+        }
+
+        static void Register(string sdkDirectory)
+        {
+            // Must come before the locator: the first handler that returns an assembly wins, and the
+            // locator would load MSBuild next to the NuGet version of the build project.
+            new MSBuildAssemblyLoadContext(sdkDirectory).ShareMSBuildWithDefaultContext();
             MSBuildLocator.RegisterMSBuildPath(sdkDirectory);
         }
 
@@ -64,12 +72,12 @@ public static class ProjectModelTasks
         {
             try
             {
-                MSBuildLocator.RegisterDefaults();
+                Register(MSBuildLocator.QueryVisualStudioInstances().First().MSBuildPath);
             }
             catch (Exception)
             {
                 Log.Warning(
-                    $"Attempting second-chance registration of MSBuild after {nameof(MSBuildLocator.RegisterDefaults)} failed");
+                    "Attempting second-chance registration of MSBuild after the default registration failed");
 
                 RegisterMSBuildFromDotNet();
             }
