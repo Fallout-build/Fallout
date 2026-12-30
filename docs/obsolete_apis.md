@@ -47,9 +47,12 @@ Status values: **Deprecated** (live, warns on use), **Removed** (API deleted —
 |----|---------|------------|--------|-------|
 | `FALLOUTOBS001` | `GitHubActionsAttribute.OnWorkflowDispatch{Optional,Required}Inputs`, `GitHubActionsWorkflowDispatchTrigger.{Optional,Required}Inputs` | 10.5.x | Deprecated | Untyped `workflow_dispatch` input arrays. Use `[GitHubActionsInputAttribute]` / `GitHubActionsWorkflowDispatchTrigger.Inputs` instead. Removal target: v11. |
 | `FALLOUTOBS002` | `Logging.InMemorySink` (nested) | 10.5.x | Deprecated | Moved to top-level `InMemorySink`. The shim derives from it, so `Logging.InMemorySink.Instance` returns the top-level type. Removal target: v11. |
+| `FALLOUTOBS003` | `GitVersionSettings.Executable`, `ExecutableArguments`, `MSBuildProject`, `MSBuildProjectArguments` | 10.6.x | Deprecated | GitVersion 7 removed these switches. Removal target: v11. |
+| `FALLOUTOBS004` | `GitVersionVerbosity.debug`, `info`, `warn`, `error`, `none` | 10.6.x | Deprecated | Old GitVersion verbosity names. Use `Quiet`, `Minimal`, `Normal`, `Verbose`, or `Diagnostic`. Removal target: v11. |
+
 
 <!--
 Allocation example (do not uncomment unless a real API is deprecated):
 
-| `FALLOUTOBS003` | `Fallout.Namespace.SomeType.OldMember` | 10.5.x | Deprecated | Use `NewMember` instead. Removal target: v11. |
+| `FALLOUTOBS005` | `Fallout.Namespace.SomeType.OldMember` | 10.6.x | Deprecated | Use `NewMember` instead. Removal target: v11. |
 -->

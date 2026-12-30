@@ -17,6 +17,11 @@ namespace Fallout.Common.Tools.GitVersion;
 /// </summary>
 public class GitVersionAttribute : ValueInjectionAttributeBase
 {
+    /// <summary>
+    /// The target framework folder of the GitVersion package to run, such as <c>net10.0</c>.
+    /// When it is <c>null</c>, the folder that matches the target framework of the build is used.
+    /// When no folder matches, the folder with the highest framework version is used.
+    /// </summary>
     public string Framework { get; set; }
 
     public bool DisableOnUnix { get; set; }
@@ -49,6 +54,7 @@ public class GitVersionAttribute : ValueInjectionAttributeBase
                 .SetFramework(Framework)
                 .SetNoFetch(NoFetch)
                 .SetNoCache(NoCache)
+                .SetVerbosity(GitVersionVerbosity.Quiet)
                 .DisableProcessOutputLogging()
                 .SetUpdateAssemblyInfo(UpdateAssemblyInfo)
                 .When(TeamCity.Instance is { IsPullRequest: true } && !EnvironmentInfo.Variables.ContainsKey("Git_Branch"), _ => _
