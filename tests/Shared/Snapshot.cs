@@ -40,13 +40,14 @@ internal static class Snapshot
         var expected = File.Exists(verifiedPath) ? Normalize(File.ReadAllText(verifiedPath)) : string.Empty;
         actual = Normalize(actual);
 
-        var diff = InlineDiffBuilder.Diff(expected, actual);
-        if (!diff.HasDifferences)
+        // Compare exactly: DiffPlex ignores whitespace by default, which would hide indentation changes.
+        if (string.Equals(expected, actual, StringComparison.Ordinal))
         {
             File.Delete(receivedPath);
             return;
         }
 
+        var diff = InlineDiffBuilder.Diff(expected, actual, ignoreWhiteSpace: false);
         File.WriteAllText(receivedPath, actual + "\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         throw new InvalidOperationException($"Snapshot {Path.GetFileName(verifiedPath)} differs. Accept the change by replacing it with {Path.GetFileName(receivedPath)}.{Environment.NewLine}{Stringify(diff)}");
     }
